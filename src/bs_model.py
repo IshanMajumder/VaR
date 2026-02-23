@@ -78,7 +78,7 @@ def compute_greeks(S, K, T, r, q, sigma):
 if __name__ == "__main__":
     from datetime import date
 
-    S     = 5994
+    S     = 6939.03     # ← real S0 now!
     K     = 6935
     T     = (date(2026, 6, 30) - date(2026, 1, 30)).days / 365
     r     = 0.03
@@ -88,10 +88,15 @@ if __name__ == "__main__":
     price, d1, d2 = black_scholes_call(S, K, T, r, q, sigma)
     greeks = compute_greeks(S, K, T, r, q, sigma)
 
+    print(f"S     = {S}")
     print(f"T     = {T:.4f} years")
     print(f"d1    = {d1:.6f}")
     print(f"d2    = {d2:.6f}")
     print(f"Price = ${price:.4f}")
+    print(f"Portfolio Value = ${price * 500:,.2f}")
     print(f"\nGreeks:")
     for key, val in greeks.items():
         print(f"  {key:6s} = {val:.6f}")
+    print(f"\nDollar Greeks (scaled by position):")
+    print(f"  Dollar Delta = ${greeks['delta'] * S * 500:,.2f}")
+    print(f"  Dollar Gamma = ${greeks['gamma'] * S**2 * 500:,.2f}")
