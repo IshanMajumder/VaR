@@ -8,20 +8,19 @@ def black_scholes_call(S, K, T, r, q, sigma):
 
     Parameters
     ----------
-    S     : float : Current spot price (e.g. S&P 500 level)
-    K     : float : Strike price (6935)
-    T     : float : Time to expiry in years (151/365 = 0.4137)
-    r     : float : Risk-free rate (0.03)
-    q     : float : Dividend yield (0.02)
-    sigma : float : Volatility (0.1147)
+    S     : float : Current spot price
+    K     : float : Strike price
+    T     : float : Time to expiry in years
+    r     : float : Risk-free rate
+    q     : float : Dividend yield
+    sigma : float : Volatility
 
     Returns
     -------
     price : float : Option price
-    d1    : float : d1 term (used for Greeks)
-    d2    : float : d2 term (used for Greeks)
+    d1    : float : d1 term
+    d2    : float : d2 term
     """
-
     # Step 1: Calculate d1
     d1 = (np.log(S / K) + (r - q + 0.5 * sigma**2) * T) / (sigma * np.sqrt(T))
 
@@ -52,27 +51,19 @@ def compute_greeks(S, K, T, r, q, sigma):
     -------
     dict with keys: price, delta, gamma, vega, rho
     """
-
     # Get price and d1, d2 from Black-Scholes
     price, d1, d2 = black_scholes_call(S, K, T, r, q, sigma)
 
     # Delta: dV/dS
-    # How much option price changes per $1 move in spot
     delta = np.exp(-q * T) * norm.cdf(d1)
 
     # Gamma: d²V/dS²
-    # How much DELTA changes per $1 move in spot
-    # norm.pdf = height of bell curve at d1
     gamma = (np.exp(-q * T) * norm.pdf(d1)) / (S * sigma * np.sqrt(T))
 
-    # Vega: dV/dσ
-    # How much option price changes per 1% move in volatility
-    # Divided by 100 to express per 1% vol move
+    # Vega: dV/dσ per 1% vol move
     vega = S * np.exp(-q * T) * norm.pdf(d1) * np.sqrt(T) / 100
 
-    # Rho: dV/dr
-    # How much option price changes per 1% move in interest rate
-    # Divided by 100 to express per 1% rate move
+    # Rho: dV/dr per 1% rate move
     rho = K * T * np.exp(-r * T) * norm.cdf(d2) / 100
 
     return {
@@ -82,3 +73,25 @@ def compute_greeks(S, K, T, r, q, sigma):
         "vega"  : vega,
         "rho"   : rho
     }
+
+
+if __name__ == "__main__":
+    from datetime import date
+
+    S     = 5994
+    K     = 6935
+    T     = (date(2026, 6, 30) - date(2026, 1, 30)).days / 365
+    r     = 0.03
+    q     = 0.02
+    sigma = 0.1147
+
+    price, d1, d2 = black_scholes_call(S, K, T, r, q, sigma)
+    greeks = compute_greeks(S, K, T, r, q, sigma)
+
+    print(f"T     = {T:.4f} years")
+    print(f"d1    = {d1:.6f}")
+    print(f"d2    = {d2:.6f}")
+    print(f"Price = ${price:.4f}")
+    print(f"\nGreeks:")
+    for key, val in greeks.items():
+        print(f"  {key:6s} = {val:.6f}")
